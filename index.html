@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rit Log">
+    <title>Rit Registratie</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface-hover: #222635;
+            --border: #2a2e3b;
+            --text: #e8e9ed;
+            --text-muted: #8b8fa3;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.15);
+            --success: #22c55e;
+            --success-glow: rgba(34, 197, 94, 0.15);
+            --danger: #ef4444;
+            --radius: 12px;
+        }
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 0;
+        }
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px 16px;
+        }
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0 24px;
+        }
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+        .header .count {
+            font-family: 'DM Mono', monospace;
+            font-size: 13px;
+            color: var(--text-muted);
+            background: var(--surface);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+        /* Register Button */
+        .register-btn {
+            width: 100%;
+            padding: 20px;
+            border: none;
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--accent);
+            color: white;
+            box-shadow: 0 4px 24px var(--accent-glow), 0 0 0 1px rgba(59, 130, 246, 0.3);
+            margin-bottom: 8px;
+        }
+        .register-btn:active {
+            transform: scale(0.98);
+        }
+        .register-btn.loading {
+            background: var(--surface);
+            color: var(--text-muted);
+            box-shadow: none;
+            pointer-events: none;
+        }
+        .register-btn.success {
+            background: var(--success);
+            box-shadow: 0 4px 24px var(--success-glow);
+        }
+        .register-btn .icon {
+            font-size: 20px;
+        }
+        /* Status message */
+        .status {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            padding: 12px 0 24px;
+            min-height: 48px;
+            font-family: 'DM Mono', monospace;
+        }
+        .status.error {
+            color: var(--danger);
+        }
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .toolbar button {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .toolbar button:active {
+            background: var(--surface-hover);
+            color: var(--text);
+        }
+        .toolbar button.danger:active {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        /* Trip list */
+        .trips-header {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0 0 12px;
+        }
+        .trip-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .trip-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px 16px;
+            transition: background 0.15s ease;
+        }
+        .trip-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .trip-nr {
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--accent);
+            font-weight: 500;
+        }
+        .trip-datetime {
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .trip-location {
+            font-size: 14px;
+            color: var(--text);
+            line-height: 1.4;
+        }
+        .trip-reason {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-style: italic;
+        }
+        .trip-delete {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 6px;
+            transition: all 0.15s;
+        }
+        .trip-delete:active {
+            color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .empty-state .empty-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+        /* Reden modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px 16px 0 0;
+            padding: 24px 20px 40px;
+            width: 100%;
+            max-width: 480px;
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .modal h3 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        .modal input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 12px;
+        }
+        .modal input:focus {
+            border-color: var(--accent);
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .modal-buttons button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .modal-buttons .btn-skip {
+            background: var(--bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+        .modal-buttons .btn-save {
+            background: var(--accent);
+            color: white;
+        }
+        /* Confirm modal */
+        .confirm-text {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        .modal-buttons .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Rit Log</h1>
+            <span class="count" id="tripCount">0 ritten</span>
+        </div>
+        <button class="register-btn" id="registerBtn" onclick="registerTrip()">
+            <span class="icon">📍</span>
+            <span id="btnText">Registreer rit</span>
+        </button>
+        <div class="status" id="status"></div>
+        <div class="toolbar">
+            <button onclick="exportCSV()">📄 Export CSV</button>
+            <button class="danger" onclick="confirmClear()">🗑 Wis alles</button>
+        </div>
+        <div class="trips-header">Ritten</div>
+        <div class="trip-list" id="tripList"></div>
+    </div>
+    <!-- Reden Modal -->
+    <div class="modal-overlay" id="reasonModal">
+        <div class="modal">
+            <h3>Reden van de rit?</h3>
+            <input type="text" id="reasonInput" placeholder="Bijv. klantbezoek, vergadering..." autocomplete="off">
+            <div class="modal-buttons">
+                <button class="btn-skip" onclick="saveTrip('')">Overslaan</button>
+                <button class="btn-save" onclick="saveTrip(document.getElementById('reasonInput').value)">Opslaan</button>
+            </div>
+        </div>
+    </div>
+    <!-- Confirm Clear Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal">
+            <h3>Alles wissen?</h3>
+            <p class="confirm-text">Alle ritten worden verwijderd. Dit kan niet ongedaan worden. Exporteer eerst naar CSV als je de data wilt bewaren.</p>
+            <div class="modal-buttons">
+                <button class="btn-skip" onclick="closeConfirm()">Annuleren</button>
+                <button class="btn-danger" onclick="clearAll()">Wis alles</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Storage
+        function getTrips() {
+            try {
+                return JSON.parse(localStorage.getItem('ritten') || '[]');
+            } catch {
+                return [];
+            }
+        }
+        function saveTrips(trips) {
+            localStorage.setItem('ritten', JSON.stringify(trips));
+        }
+        // Pending trip data while asking for reason
+        let pendingTrip = null;
+        // Register a trip
+        function registerTrip() {
+            const btn = document.getElementById('registerBtn');
+            const btnText = document.getElementById('btnText');
+            const status = document.getElementById('status');
+            btn.className = 'register-btn loading';
+            btnText.textContent = 'Locatie ophalen...';
+            status.className = 'status';
+            status.textContent = '';
+            if (!navigator.geolocation) {
+                btn.className = 'register-btn';
+                btnText.textContent = 'Registreer rit';
+                status.className = 'status error';
+                status.textContent = 'Locatie niet beschikbaar op dit apparaat';
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const now = new Date();
+                    const datum = now.toLocaleDateString('nl-NL', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    }).replace(/\//g, '-');
+                    const tijd = now.toLocaleTimeString('nl-NL', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false
+                    });
+                    const lat = pos.coords.latitude;
+                    const lon = pos.coords.longitude;
+                    // Reverse geocode via Nominatim (free, no API key)
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&addressdetails=1&accept-language=nl`)
+                        .then(r => r.json())
+                        .then(data => {
+                            const addr = data.address || {};
+                            const road = addr.road || '';
+                            const number = addr.house_number || '';
+                            const postcode = addr.postcode || '';
+                            const city = addr.city || addr.town || addr.village || addr.municipality || '';
+                            const locatie = [road, number, postcode, city].filter(Boolean).join(', ');
+                            const trips = getTrips();
+                            const nr = (trips.length + 1).toString().padStart(2, '0');
+                            pendingTrip = {
+                                nr: nr,
+                                datum: datum,
+                                tijd: tijd,
+                                locatie: locatie || `${lat.toFixed(5)}, ${lon.toFixed(5)}`,
+                                reden: ''
+                            };
+                            btn.className = 'register-btn';
+                            btnText.textContent = 'Registreer rit';
+                            // Show reason modal
+                            document.getElementById('reasonInput').value = '';
+                            document.getElementById('reasonModal').classList.add('active');
+                            setTimeout(() => document.getElementById('reasonInput').focus(), 300);
+                        })
+                        .catch(() => {
+                            // Fallback: use coordinates
+                            const trips = getTrips();
+                            const nr = (trips.length + 1).toString().padStart(2, '0');
+                            pendingTrip = {
+                                nr: nr,
+                                datum: datum,
+                                tijd: tijd,
+                                locatie: `${lat.toFixed(5)}, ${lon.toFixed(5)}`,
+                                reden: ''
+                            };
+                            btn.className = 'register-btn';
+                            btnText.textContent = 'Registreer rit';
+                            document.getElementById('reasonInput').value = '';
+                            document.getElementById('reasonModal').classList.add('active');
+                            setTimeout(() => document.getElementById('reasonInput').focus(), 300);
+                        });
+                },
+                (err) => {
+                    btn.className = 'register-btn';
+                    btnText.textContent = 'Registreer rit';
+                    status.className = 'status error';
+                    if (err.code === 1) {
+                        status.textContent = 'Locatietoegang geweigerd — sta dit toe in Safari instellingen';
+                    } else {
+                        status.textContent = 'Kon locatie niet ophalen, probeer opnieuw';
+                    }
+                },
+                { enableHighAccuracy: true, timeout: 15000 }
+            );
+        }
+        function saveTrip(reason) {
+            if (!pendingTrip) return;
+            pendingTrip.reden = reason;
+            const trips = getTrips();
+            trips.push(pendingTrip);
+            saveTrips(trips);
+            document.getElementById('reasonModal').classList.remove('active');
+            const btn = document.getElementById('registerBtn');
+            const btnText = document.getElementById('btnText');
+            const status = document.getElementById('status');
+            btn.className = 'register-btn success';
+            btnText.textContent = '✓ Geregistreerd';
+            status.textContent = `Rit ${pendingTrip.nr} — ${pendingTrip.locatie}`;
+            setTimeout(() => {
+                btn.className = 'register-btn';
+                btnText.textContent = 'Registreer rit';
+            }, 2000);
+            pendingTrip = null;
+            renderTrips();
+        }
+        // Export CSV
+        function exportCSV() {
+            const trips = getTrips();
+            if (trips.length === 0) {
+                document.getElementById('status').textContent = 'Geen ritten om te exporteren';
+                return;
+            }
+            const header = 'Nr;Datum;Tijd;Locatie;Reden';
+            const rows = trips.map(t =>
+                `${t.nr};${t.datum};${t.tijd};${t.locatie};${t.reden}`
+            );
+            const csv = [header, ...rows].join('\n');
+            const BOM = '\uFEFF';
+            const blob = new Blob([BOM + csv], { type: 'text/csv;charset=utf-8' });
+            const now = new Date();
+            const month = now.toLocaleDateString('nl-NL', { month: '2-digit', year: 'numeric' }).replace(/\//g, '-');
+            const filename = `zakelijke_ritten_${month}.csv`;
+            // Use share sheet on iOS, download on desktop
+            if (navigator.share && /iPhone|iPad/i.test(navigator.userAgent)) {
+                const file = new File([BOM + csv], filename, { type: 'text/csv' });
+                navigator.share({ files: [file] }).catch(() => {
+                    downloadFile(blob, filename);
+                });
+            } else {
+                downloadFile(blob, filename);
+            }
+        }
+        function downloadFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        // Clear all
+        function confirmClear() {
+            if (getTrips().length === 0) return;
+            document.getElementById('confirmModal').classList.add('active');
+        }
+        function closeConfirm() {
+            document.getElementById('confirmModal').classList.remove('active');
+        }
+        function clearAll() {
+            localStorage.removeItem('ritten');
+            document.getElementById('confirmModal').classList.remove('active');
+            document.getElementById('status').textContent = 'Alle ritten gewist';
+            renderTrips();
+        }
+        // Delete single trip
+        function deleteTrip(index) {
+            const trips = getTrips();
+            trips.splice(index, 1);
+            // Renumber
+            trips.forEach((t, i) => t.nr = (i + 1).toString().padStart(2, '0'));
+            saveTrips(trips);
+            renderTrips();
+        }
+        // Render trip list
+        function renderTrips() {
+            const trips = getTrips();
+            const list = document.getElementById('tripList');
+            const count = document.getElementById('tripCount');
+            count.textContent = `${trips.length} rit${trips.length !== 1 ? 'ten' : ''}`;
+            if (trips.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📍</div>
+                        Nog geen ritten geregistreerd.<br>
+                        Tik op de knop of scan je NFC tag.
+                    </div>`;
+                return;
+            }
+            list.innerHTML = trips.slice().reverse().map((t, reverseIndex) => {
+                const realIndex = trips.length - 1 - reverseIndex;
+                return `
+                <div class="trip-card">
+                    <div class="trip-top">
+                        <span class="trip-nr">#${t.nr}</span>
+                        <div style="display:flex;align-items:center;gap:4px;">
+                            <span class="trip-datetime">${t.datum} ${t.tijd}</span>
+                            <button class="trip-delete" onclick="deleteTrip(${realIndex})">×</button>
+                        </div>
+                    </div>
+                    <div class="trip-location">${t.locatie}</div>
+                    ${t.reden ? `<div class="trip-reason">${t.reden}</div>` : ''}
+                </div>`;
+            }).join('');
+        }
+        // Auto-register if URL has ?auto=1
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('auto') === '1') {
+            window.addEventListener('load', () => {
+                setTimeout(registerTrip, 500);
+            });
+        }
+        // Init
+        renderTrips();
+    </script>
+</body>
+</html>
