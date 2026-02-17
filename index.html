@@ -353,6 +353,8 @@
         }
         // Pending trip data while asking for reason
         let pendingTrip = null;
+        // Check if auto mode (NFC scan) — skip reason modal
+        const isAutoMode = new URLSearchParams(window.location.search).get('auto') === '1';
         // Register a trip
         function registerTrip() {
             const btn = document.getElementById('registerBtn');
@@ -405,7 +407,12 @@
                             };
                             btn.className = 'register-btn';
                             btnText.textContent = 'Registreer rit';
-                            // Show reason modal
+                            // Auto mode (NFC): save immediately without reason modal
+                            if (isAutoMode) {
+                                saveTrip('');
+                                return;
+                            }
+                            // Manual mode: show reason modal
                             document.getElementById('reasonInput').value = '';
                             document.getElementById('reasonModal').classList.add('active');
                             setTimeout(() => document.getElementById('reasonInput').focus(), 300);
@@ -423,6 +430,12 @@
                             };
                             btn.className = 'register-btn';
                             btnText.textContent = 'Registreer rit';
+                            // Auto mode (NFC): save immediately without reason modal
+                            if (isAutoMode) {
+                                saveTrip('');
+                                return;
+                            }
+                            // Manual mode: show reason modal
                             document.getElementById('reasonInput').value = '';
                             document.getElementById('reasonModal').classList.add('active');
                             setTimeout(() => document.getElementById('reasonInput').focus(), 300);
